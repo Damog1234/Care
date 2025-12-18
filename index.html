@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>GenLayer Accuracy Checker</title>
+    <style>
+        body { font-family: 'Arial Black', sans-serif; background: #0d1117; color: white; text-align: center; padding-top: 50px; }
+        .box { max-width: 400px; margin: auto; background: #161b22; padding: 30px; border-radius: 20px; border: 3px solid #5865f2; }
+        input { width: 85%; padding: 15px; border-radius: 10px; border: none; font-size: 1.1rem; margin-bottom: 10px; text-align: center; }
+        button { background: #5865f2; color: white; padding: 15px; border: none; border-radius: 10px; cursor: pointer; font-weight: bold; width: 95%; }
+        #result { margin-top: 25px; display: none; padding: 20px; border-radius: 15px; background: #000; }
+        .name-txt { font-size: 1.8rem; text-transform: uppercase; display: block; }
+        .role-txt { font-size: 2.2rem; font-weight: bold; display: block; margin-top: 10px; }
+    </style>
+</head>
+<body>
+
+    <div class="box">
+        <h2>RANK CHECKER</h2>
+        <input type="text" id="userInput" placeholder="TYPE USERNAME...">
+        <button onclick="checkRank()">CHECK NOW</button>
+
+        <div id="result">
+            <span id="outName" class="name-txt"></span>
+            <div id="outLvl" style="font-size: 1.2rem; color: #8b949e;"></div>
+            <span id="outRole" class="role-txt"></span>
+        </div>
+    </div>
+
+    <script>
+        const SID = "1237055789441487021";
+
+        async function checkRank() {
+            const name = document.getElementById('userInput').value.toLowerCase().trim();
+            const resDiv = document.getElementById('result');
+            
+            // This 'cb' part forces the server to give us the SHARPEST, NEWEST data
+            const proxy = "https://api.allorigins.win/get?url=";
+            const target = `https://mee6.xyz/api/plugins/levels/leaderboard/${SID}?cb=${Date.now()}`;
+
+            try {
+                const response = await fetch(proxy + encodeURIComponent(target));
+                const json = await response.json();
+                const players = JSON.parse(json.contents).players;
+                
+                const p = players.find(x => x.username.toLowerCase() === name);
+
+                if (p) {
+                    document.getElementById('outName').innerText = p.username;
+                    document.getElementById('outLvl').innerText = "LEVEL " + p.level;
+                    
+                    const rEl = document.getElementById('outRole');
+                    if (p.level >= 54) { rEl.innerText = "SINGULARITY"; rEl.style.color = "#33FF33"; }
+                    else if (p.level >= 36) { rEl.innerText = "BRAIN"; rEl.style.color = "#CC00FF"; }
+                    else if (p.level >= 18) { rEl.innerText = "SYNAPSE"; rEl.style.color = "#00D2FF"; }
+                    else if (p.level >= 7) { rEl.innerText = "NEURON"; rEl.style.color = "#FF9900"; }
+                    else { rEl.innerText = "MOLECULE"; rEl.style.color = "#FFFF00"; }
+
+                    resDiv.style.display = "block";
+                } else {
+                    alert("User not found! Try typing exactly what you see on the leaderboard.");
+                }
+            } catch (e) {
+                alert("Connection Error. Please try again.");
+            }
+        }
+    </script>
+</body>
+</html>
